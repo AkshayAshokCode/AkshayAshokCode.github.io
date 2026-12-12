@@ -13,10 +13,11 @@ import { gameday } from '../data/gameday';
         <dl>
           <div><dt>Role</dt><dd>Solo — product, design, web, Android, iOS and backend</dd></div>
           <div><dt>Platforms</dt><dd>{gameday.platforms.join(' · ')}, on one shared API</dd></div>
-          <div><dt>Status</dt><dd>Live on Google Play and the web; iOS ready for the App Store</dd></div>
+          <div><dt>Status</dt><dd>Live on the App Store, Google Play and the web</dd></div>
         </dl>
         <div class="actions">
           <a href="/gameday/" class="btn">Read the product story →</a>
+          <a href={gameday.appStore} class="link-arrow" target="_blank" rel="noopener">App Store ↗</a>
           <a href={gameday.playStore} class="link-arrow" target="_blank" rel="noopener">Google Play ↗</a>
         </div>
       </div>

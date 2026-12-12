@@ -6,13 +6,14 @@ const shot = (name: string) => `/gameday/shots/${name}.jpg`;
 export const gameday = {
   url: 'https://itsgameday.vercel.app',
   playStore: 'https://play.google.com/store/apps/details?id=app.itsgameday.android',
+  appStore: 'https://apps.apple.com/app/id6835068773',
   oneLiner: 'GameDay organises your weekly game, so the group chat can go back to banter.',
   summary: 'One link in the group chat handles who’s in, which day, the teams and who has paid.',
   tagline: 'Under the floodlights. The weekly game, minus the group-chat chaos.',
   audience:
     'For friend groups who play a regular game together — 5-a-side football, cricket, badminton — and the one person who always ends up organising it.',
   platforms: ['Web', 'Android', 'iOS'],
-  availability: 'On Google Play and the web. The native iOS app is built and ready for its first App Store submission.',
+  availability: 'On the App Store, Google Play and the web.',
 
   heroShots: [
     { src: shot('01-group'), alt: 'Group screen with a live day poll and the next game' },
@@ -232,9 +233,10 @@ export const gameday = {
     { date: '10 Nov 2026', text: 'A new floodlight icon, replacing the generic ball.' },
     { date: '14 Nov 2026', text: 'Post-game feedback and player pages, on the web, Android and iPhone. Ratings now balance teams.' },
     { date: '15 Nov 2026', text: 'The floodlight comes on: a launch animation across all three platforms, and the iOS app ready for the App Store.' },
+    { date: '10 Dec 2026', text: 'The native iOS app goes live on the App Store.' },
   ],
 
-  next: ['Player cards built from ratings, and box cricket feedback tags.', 'Play Store production rollout and the App Store launch.'],
+  next: ['Player cards built from ratings, and box cricket feedback tags.', 'Play Store production rollout.'],
 
   legal: [
     { label: 'Privacy', href: 'https://itsgameday.vercel.app/privacy' },

@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { gameday as g } from '../data/gameday';
 import { site } from '../data/site';
 import PlayIcon from '../components/PlayIcon.astro';
+import AppleIcon from '../components/AppleIcon.astro';
 ---
 
 <Base
@@ -16,7 +17,7 @@ import PlayIcon from '../components/PlayIcon.astro';
   <div class="gd">
     <header class="wrap top">
       <a href="/gameday/" class="brand"><img src="/gameday/icon-192.png" alt="" width="28" height="28" />GameDay</a>
-      <a href={g.playStore} class="pop pop-sm" target="_blank" rel="noopener">Get the app</a>
+      <a href="#get" class="pop pop-sm" data-get-app data-app-store={g.appStore} data-play-store={g.playStore}>Get the app</a>
     </header>
 
     <main>
@@ -27,6 +28,7 @@ import PlayIcon from '../components/PlayIcon.astro';
           <p class="sub">{g.oneLiner} {g.summary}</p>
           <div class="cta">
             <div class="buttons">
+              <a href={g.appStore} class="pop" target="_blank" rel="noopener"><AppleIcon />Download on the App Store</a>
               <a href={g.playStore} class="pop" target="_blank" rel="noopener"><PlayIcon />Get it on Google Play</a>
               <a href={g.url} class="ghost" target="_blank" rel="noopener">Open on the web</a>
             </div>
@@ -185,10 +187,11 @@ import PlayIcon from '../components/PlayIcon.astro';
         </div>
       </section>
 
-      <section class="final">
+      <section class="final" id="get">
         <div class="wrap">
           <h2 data-reveal>Stop counting heads in WhatsApp.</h2>
           <div class="buttons" data-reveal>
+            <a href={g.appStore} class="pop" target="_blank" rel="noopener"><AppleIcon />Download on the App Store</a>
             <a href={g.playStore} class="pop" target="_blank" rel="noopener"><PlayIcon />Get it on Google Play</a>
             <a href={g.url} class="ghost" target="_blank" rel="noopener">Open on the web</a>
           </div>
@@ -206,6 +209,21 @@ import PlayIcon from '../components/PlayIcon.astro';
     </footer>
   </div>
 </Base>
+
+<script>
+  // "Get the app" goes straight to the right store on a phone; elsewhere it scrolls to both store buttons.
+  const link = document.querySelector<HTMLAnchorElement>('[data-get-app]');
+  if (link) {
+    const ua = navigator.userAgent;
+    const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const store = isIOS ? link.dataset.appStore : /Android/.test(ua) ? link.dataset.playStore : undefined;
+    if (store) {
+      link.href = store;
+      link.target = '_blank';
+      link.rel = 'noopener';
+    }
+  }
+</script>
 
 <style>
   .gd {
