@@ -10,7 +10,7 @@ import AppleIcon from '../components/AppleIcon.astro';
   title="GameDay — the weekly game, minus the group-chat chaos"
   description={`${g.oneLiner} ${g.summary}`}
   icon="/gameday/icon-192.png"
-  image="/gameday/shots/01-group.jpg"
+  image="/gameday/shots/01-home.jpg"
   themeColor="#0a0e0b"
   fonts="family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500"
 >
@@ -133,6 +133,7 @@ import AppleIcon from '../components/AppleIcon.astro';
               ))
             }
           </ol>
+          <a href="/gameday/journey/" class="journey-link" data-reveal>Read the full product journey: every decision, what we changed our minds about, and why →</a>
         </div>
       </section>
 
@@ -168,7 +169,7 @@ import AppleIcon from '../components/AppleIcon.astro';
       <section class="section">
         <div class="wrap split">
           <div>
-            <p class="eyebrow" data-reveal>So far</p>
+            <p class="eyebrow" data-reveal>So far · <a href="/gameday/journey/" class="u">the full journey</a></p>
             <ol class="timeline">
               {
                 g.timeline.map((t) => (
@@ -644,6 +645,20 @@ import AppleIcon from '../components/AppleIcon.astro';
     font-size: 13px;
     color: var(--flood);
     padding-top: 3px;
+  }
+
+  .journey-link {
+    display: inline-block;
+    margin-top: 32px;
+    padding: 12px 0;
+    color: var(--flood);
+    font-family: var(--display);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .journey-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 
   /* Engineering */

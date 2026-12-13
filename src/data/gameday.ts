@@ -11,14 +11,14 @@ export const gameday = {
   summary: 'One link in the group chat handles who’s in, which day, the teams and who has paid.',
   tagline: 'Under the floodlights. The weekly game, minus the group-chat chaos.',
   audience:
-    'For friend groups who play a regular game together — 5-a-side football, cricket, badminton — and the one person who always ends up organising it.',
+    'For friend groups who play a regular game together — 5- to 7-a-side football, box cricket and more — and the one person who always ends up organising it.',
   platforms: ['Web', 'Android', 'iOS'],
   availability: 'On the App Store, Google Play and the web.',
 
   heroShots: [
-    { src: shot('01-group'), alt: 'Group screen with a live day poll and the next game' },
-    { src: shot('06-pay'), alt: 'Payment screen with a Pay with UPI button and who has paid' },
-    { src: shot('05-teams'), alt: 'Two balanced teams with captains, keepers and positions' },
+    { src: shot('02-vote'), alt: 'Game screen: Voting open, 9 of 14 in, with I’m in and Can’t make it' },
+    { src: shot('01-home'), alt: 'Home screen with the next game, I’m in on the card, and what needs you' },
+    { src: shot('05-teams'), alt: 'Two balanced teams with captains marked' },
   ],
 
   problemIntro: 'Every weekly game runs on a WhatsApp group. WhatsApp is good for talking about the game and bad for organising it.',
@@ -33,7 +33,7 @@ export const gameday = {
     },
     {
       title: 'Too many, too few',
-      body: 'The turf fits 10 and 13 say yes. Nobody keeps a waitlist, and when someone drops out, nobody tells the next person.',
+      body: 'The turf fits 10 and 13 say yes. Then someone drops out on the day, and nobody finds out until kickoff.',
     },
     {
       title: 'Teams',
@@ -53,80 +53,79 @@ export const gameday = {
 
   features: [
     {
-      shot: shot('02-session'),
-      alt: 'Session screen showing You’re in, a guest, captain and keeper volunteering and position chips',
-      title: 'One tap to commit',
+      shot: shot('01-home'),
+      alt: 'Home: the next game with I’m in and Can’t make it, Needs you, and your groups',
+      title: 'Your next game, one tap away',
       points: [
-        'The organiser creates a session and everyone answers “Are you in?” with one tap.',
-        'The headcount is live and the same for everyone, including who hasn’t answered yet — so you nudge only those people.',
-        'Bring a named guest: they count towards the headcount, get a spot on a team, and their share is added to yours.',
-        'When the turf is full, the next person goes onto a waitlist and is promoted and notified automatically if someone drops out.',
+        'Open the app and your next game is right there, across all your groups, with I’m in and Can’t make it on the card.',
+        '“Needs you” lists what’s waiting on you: a payment, teammates to rate, a game you haven’t answered. It disappears when there’s nothing.',
+        'A group with no game coming up offers whoever organised the last one “Repeat Sat 8 AM”: same turf, time and price, a week on.',
       ],
     },
     {
-      shot: shot('03-daypoll'),
-      alt: 'Day poll with candidate days, vote bars and voter names',
-      title: 'Let the group pick the day',
+      shot: shot('02-vote'),
+      alt: 'Game screen: Voting open, 9 of 14 spots taken, with I’m in and Can’t make it',
+      title: 'One tap to commit',
       points: [
-        'The organiser offers candidate days and times, and everyone ticks the ones that work.',
-        '“None of these work for me” is an answer too, so silence and “can’t make it” are no longer the same thing.',
-        'One reminder goes to anyone who hasn’t answered in 24 hours, and the organiser is nudged to lock the day in.',
+        'The organiser posts a game and everyone answers “Are you in?” with one tap. An invite link shows the game first, so friends can answer before they even sign in.',
+        'One line says where the game stands — “Voting open · 9 of 14 in” — and a bar shows Vote · Teams · Game day · Pay.',
+        'Bring a named guest: they count towards the headcount, get a spot on a team, and their share is added to yours.',
+        'Game full? “Tell me if a spot opens.” Nobody is moved in without saying yes: when a spot opens, the organiser asks “Can you come?”',
+      ],
+    },
+    {
+      shot: shot('04-organise'),
+      alt: 'Organiser view of a full box cricket game: Your job now, fill the spots, 8 of 8 in',
+      title: 'The organiser’s next job, and only that',
+      points: [
+        'One card tells the organiser what to do now: fill the spots, close voting, pick teams, send the team sheet, wrap up, collect the money.',
+        'They can remind everyone who hasn’t replied in one tap, and see who’s waiting if a spot opens.',
+        'About five hours before kickoff, players get “Still on for today?” with I’m coming / Can’t make it buttons, so the organiser knows early who’s really coming.',
+        'Editing, the booking, payment setup and closing voting live behind Manage, out of the players’ way.',
       ],
     },
     {
       shot: shot('05-teams'),
-      alt: 'Team A and Team B with captains, goalkeepers and positions',
+      alt: 'Team A and Team B with captains marked, and Share team sheet',
       title: 'Fair teams in one tap',
       points: [
-        'Form teams deals everyone into two squads with a card-shuffle reveal — random, but balanced.',
+        'Pick teams deals everyone into two squads with a card-shuffle reveal — random, but balanced.',
         'Volunteer captains are split one per team, goalkeepers and preferred positions are spread evenly, players’ ratings even out the strength of the two sides, and team sizes stay within one.',
-        'The organiser can then move or swap players, add a late arrival and share the team sheet to WhatsApp.',
-      ],
-    },
-    {
-      shot: shot('04-split'),
-      alt: 'Payment setup with before, after or at the turf, and a whole-turf price of ₹1,800',
-      title: 'Split the turf, to the rupee',
-      points: [
-        'Pay before the game for turfs that want money upfront, after the game when the price might be negotiated, or at the turf counter.',
-        'Enter ₹150 each, or the turf’s total. GameDay splits the total Splitwise-style: whole rupees that add up exactly.',
-        'Any member can be the one who paid the turf. Price and timing are remembered per turf for next time.',
+        'The organiser can then move or swap players and share the team sheet to WhatsApp. If someone drops out, their team shows “1 spot open”.',
       ],
     },
     {
       shot: shot('06-pay'),
-      alt: 'Pay ₹180 with UPI button and a live list of who has paid',
+      alt: 'You owe ₹200 to Arjun Rao, with Pay ₹200 with UPI',
       title: 'No more “bro, payment?”',
       points: [
-        'One button opens GPay, PhonePe or Paytm with the amount filled in. There’s a QR code and copy-UPI-ID fallback too.',
-        'When you come back, GameDay asks “Paid ₹150 to Arjun?”, so marking it paid is one tap.',
-        'The collector sees a live “collected so far” bar, paid and pending lists, and up to three polite automatic reminders go out.',
+        'Pay before the game, after it, or at the turf. Enter ₹150 each, or the turf’s total: GameDay splits it Splitwise-style, in whole amounts that add up exactly.',
+        'In India, one button opens GPay, PhonePe or Paytm with the amount filled in. Coming back, GameDay asks “Paid ₹150 to Arjun?”, so marking it paid is one tap.',
+        'Outside India, each group has its own currency: pay the collector your usual way and mark it paid.',
+        'The collector sees who’s paid at a glance, and up to three polite reminders go out for them.',
       ],
     },
     {
-      shot: shot('07-owe'),
-      alt: 'Profile showing games played and pending payments across groups',
-      title: 'Know what you owe',
-      points: ['Your profile shows every payment you still owe, across all your groups, with a tap through to pay.'],
-    },
-    {
-      shot: shot('08-streaks'),
-      alt: 'Game card with 10 of 10 confirmed and a top streaks leaderboard',
-      title: 'Showing up counts',
+      shot: shot('03-mygame'),
+      alt: 'My game: a 3.9 rating, the last game’s report with one thing to try and a tip, strengths and what to work on',
+      title: 'Get better every game',
       points: [
-        'Attendance is marked after every game. Everyone is assumed to have turned up, so the organiser only unticks the no-shows.',
-        'Turning up builds a streak, and a leaderboard shows who turns up and who pays — gentle, public accountability.',
+        'After a football game, rate the players you played with: 1–5 stars and tags like “Accurate passing” or “Track back”. Always anonymous, no free text.',
+        'My game shows a short report after every game: the strength teammates noticed most, and one thing to try next time, with a practical tip.',
+        'Only you see it. Watch your rating and your “work on” list change month to month, or switch feedback off any time.',
       ],
     },
   ],
 
   extras: [
-    { title: 'Feedback after the game', body: 'For 48 hours after a game, rate anyone you played with: 1–5 stars plus “Liked” and “Work on” tags. Always anonymous, no free text, and “My game” on your profile shows only you how you’re doing.' },
+    { title: 'Let the group pick the day', body: 'Offer a few days and everyone ticks the ones that work. “None of these work for me” is an answer too, and one reminder goes to anyone who hasn’t replied.' },
+    { title: 'Know what you owe', body: 'Your profile shows every payment you still owe, across all your groups, with a tap through to pay.' },
+    { title: 'Showing up counts', body: 'Attendance is marked after kickoff; everyone is assumed to have turned up, so the organiser only unticks the no-shows. Turning up builds a streak.' },
     { title: 'Player pages', body: 'Tap any name to see that player’s position, attendance and streak, plus their UPI ID with a Copy button — or “Ask for it” if they haven’t added one.' },
     { title: 'Turfs, remembered', body: 'Save the turfs your group plays at with a map pin. “Map” opens the turf’s real Google Maps listing, or tap Call to ring them.' },
     { title: 'Suggestions, not side-chats', body: 'Players suggest a different turf or time, and the organiser applies or dismisses it in one tap.' },
     { title: 'Invites that just work', body: 'One link opens the app on Android or iPhone if it’s installed, or the store or website, and lands you in the group. Sign in with Google or Apple.' },
-    { title: 'Notifications that matter', body: 'New game, day picked, teams out, off the waitlist, payment due, kickoff in 2 hours, your feedback is in. Asked for right at sign-in, and each type can be turned off.' },
+    { title: 'Notifications that matter', body: 'New game, teams out, “Can you come?” when a spot opens, still on for today, payment due, your feedback is in. The app says why before asking, and each type can be turned off.' },
     { title: 'Group admin', body: 'Admins edit group details, add or remove admins and remove members.' },
     { title: 'Safety and privacy', body: 'Report and block, public privacy and terms pages, and full account deletion from the app or the web.' },
   ],
@@ -170,8 +169,16 @@ export const gameday = {
       body: 'Attendance defaults to everyone turned up, so the organiser only unticks the few who didn’t.',
     },
     {
+      title: 'Fix no-shows, not the queue',
+      body: 'People who aren’t coming rarely say so, and someone moved in at the last minute has already made other plans. So there’s no automatic waitlist: a one-tap check-in on game day, and nobody joins a full game without saying yes.',
+    },
+    {
       title: 'Feedback from friends, without the fallout',
       body: 'Criticism from friends stings, so feedback is anonymous, private to the player, and tags only — “Work on” tags are worded as advice, in amber rather than red. Teams still need an honest number, so stars balance teams even when a player keeps their rating hidden.',
+    },
+    {
+      title: 'One screen, one job at a time',
+      body: 'The game screen once showed nine header buttons and listed players three times. Now it says where the game stands in plain words, and shows one card with the one thing this person should do now.',
     },
   ],
 
@@ -217,10 +224,10 @@ export const gameday = {
 
   numbers: [
     { value: '3', label: 'platforms: web, Android, iOS' },
-    { value: '90+', label: 'merged pull requests across web, Android and iOS' },
-    { value: '45', label: 'API operations' },
-    { value: '26', label: 'database migrations' },
-    { value: '120+', label: 'unit tests, run in CI on every pull request' },
+    { value: '170+', label: 'merged pull requests across web, Android and iOS' },
+    { value: '55', label: 'API operations' },
+    { value: '30', label: 'database migrations' },
+    { value: '400+', label: 'unit tests, run in CI on every pull request' },
   ],
 
   timeline: [
@@ -233,10 +240,13 @@ export const gameday = {
     { date: '10 Nov 2026', text: 'A new floodlight icon, replacing the generic ball.' },
     { date: '14 Nov 2026', text: 'Post-game feedback and player pages, on the web, Android and iPhone. Ratings now balance teams.' },
     { date: '15 Nov 2026', text: 'The floodlight comes on: a launch animation across all three platforms, and the iOS app ready for the App Store.' },
+    { date: '6 Dec 2026', text: 'GameDay outside India: every group has its own currency and time zone, and the policies cover players anywhere.' },
     { date: '10 Dec 2026', text: 'The native iOS app goes live on the App Store.' },
+    { date: '12 Dec 2026', text: 'A game-day check-in instead of an automatic waitlist, and a Game report with one tip after every game.' },
+    { date: '13 Dec 2026', text: 'The whole app reshaped around the next game: a new home, one job per screen, voting from the invite link, and “Can you come?” when a spot opens.' },
   ],
 
-  next: ['Player cards built from ratings, and box cricket feedback tags.', 'Play Store production rollout.'],
+  next: ['A light theme that follows your phone.', 'Payment links for groups outside India.', 'Player cards built from ratings, and box cricket feedback tags.'],
 
   legal: [
     { label: 'Privacy', href: 'https://itsgameday.vercel.app/privacy' },
