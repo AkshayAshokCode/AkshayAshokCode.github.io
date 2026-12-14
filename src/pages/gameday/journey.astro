@@ -101,6 +101,35 @@ const total = j.chapters.reduce((n, c) => n + c.steps.length, 0);
 
       <section class="chapter">
         <div class="wrap">
+          <p class="eyebrow" data-reveal>Under the hood</p>
+          <h2 data-reveal>How it’s built</h2>
+          <p class="intro" data-reveal>Three native apps on one backend, built to keep players’ data safe and every app saying the same thing.</p>
+          <div class="eng">
+            {
+              j.engineering.map((e) => (
+                <div data-reveal>
+                  <h3>{e.title}</h3>
+                  <p>{e.body}</p>
+                </div>
+              ))
+            }
+          </div>
+          <ul class="stack" data-reveal>{j.stack.map((t) => <li>{t}</li>)}</ul>
+          <dl class="numbers" data-reveal>
+            {
+              j.numbers.map((n) => (
+                <div>
+                  <dt>{n.label}</dt>
+                  <dd>{n.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="wrap">
           <p class="eyebrow" data-reveal>How we work</p>
           <h2 data-reveal>The habits behind it</h2>
           <div class="habits">
@@ -412,6 +441,72 @@ const total = j.chapters.reduce((n, c) => n + c.steps.length, 0);
     color: var(--muted);
   }
 
+  /* Engineering */
+  .eng {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-top: 0;
+  }
+  .eng > div {
+    background: var(--bg);
+    padding: 28px;
+  }
+  .stack {
+    list-style: none;
+    padding: 0;
+    margin: 24px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    margin: clamp(56px, 8vw, 88px) 0 0;
+  }
+  .numbers div {
+    display: flex;
+    flex-direction: column-reverse;
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+  }
+  .numbers dd {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(40px, 5vw, 60px);
+    line-height: 1;
+    color: var(--flood);
+  }
+  .numbers dt {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 10px;
+  }
+
+  .eng > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .eng h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+  .eng p {
+    color: var(--muted);
+    font-size: 15px;
+    margin: 0;
+  }
+
   /* Habits */
   .habits {
     display: grid;
@@ -513,8 +608,12 @@ const total = j.chapters.reduce((n, c) => n + c.steps.length, 0);
     .toc {
       grid-template-columns: 1fr 1fr;
     }
-    .habits {
+    .habits,
+    .numbers {
       grid-template-columns: 1fr 1fr;
+    }
+    .eng {
+      grid-template-columns: 1fr;
     }
   }
   @media (max-width: 640px) {

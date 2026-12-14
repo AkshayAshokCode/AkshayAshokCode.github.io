@@ -133,7 +133,7 @@ export const gameday = {
   design: [
     { title: 'A turf at night', body: 'Everything is dark except what matters, with one floodlight-yellow action per screen.' },
     { title: 'A floodlit icon', body: 'A floodlight tower beside a football pitch at night, its beam lighting the goal end. The pitch fades into the dark before the edges, so no phone’s icon shape crops it. At tiny sizes it becomes just the lamp head on its pole.' },
-    { title: 'The floodlight comes on', body: 'The apps and website open on the floodlight switched off; after a dark beat the lamps, beam and pitch warm up together, in about a second. One curve shared by Android, iOS and the web, and skipped with Reduce Motion.' },
+    { title: 'The floodlight comes on', body: 'The apps and website open on the floodlight switched off; after a dark beat the lamps, beam and pitch warm up together, in about a second. Skipped with Reduce Motion.' },
     { title: 'Buttons that press in', body: 'NeoPop buttons physically depress, and numbers count up instead of jumping.' },
     { title: 'Small celebrations', body: 'Locking in your spot, the squad reveal, settling the last payment and streak milestones each get a moment.' },
     { title: 'Mobile-first', body: 'Because that’s where the group chat is. Every screen is checked at large font sizes and on narrow phones.' },
@@ -182,58 +182,10 @@ export const gameday = {
     },
   ],
 
-  engineering: [
-    {
-      title: 'Three native clients, one backend',
-      body: 'A Next.js 16 / React 19 web app, a Kotlin + Jetpack Compose Android app and a SwiftUI iOS app share the same API and Supabase Postgres database. The OpenAPI contract is generated from zod schemas, so the mobile clients stay in step.',
-    },
-    {
-      title: 'Security by design',
-      body: 'All writes go through the API with validation and permission checks, and the database rejects direct client writes. Reads use row-level security, so you only see your own groups.',
-    },
-    {
-      title: 'Production in Mumbai',
-      body: 'The API and database moved from Sydney and the US to Mumbai with zero data loss, to sit close to Indian users. Skeleton screens and instant tap feedback mean the app is never blank.',
-    },
-    {
-      title: 'Sign-in on locked-down networks',
-      body: 'Corporate DNS filters blocked Firebase’s default sign-in domain, so sign-in now runs through GameDay’s own domain via a proxy, with no change for users.',
-    },
-    {
-      title: 'Scheduled jobs',
-      body: 'Postgres cron runs kickoff reminders, day-poll follow-ups and payment nudges every 15 minutes.',
-    },
-    {
-      title: 'Analytics without location',
-      body: 'Product analytics are recorded server-side for every platform, with crash reporting in the apps. IP-based location lookup is turned off everywhere.',
-    },
-    {
-      title: 'Tested on every change',
-      body: 'Unit tests cover what would hurt most if it broke — exact payment splits, balanced teams, feedback summaries, streaks — and run with a type check and an API-contract check on every pull request.',
-    },
-    {
-      title: 'Tested across platforms',
-      body: 'A separate staging database, Playwright end-to-end tests in the browser, and Android emulators and the iOS simulator driven by UI automation against staging.',
-    },
-    {
-      title: 'Release pipeline',
-      body: 'Vercel deploys from GitHub Actions, signed Android App Bundles with Play App Signing, and versioned GitHub releases.',
-    },
-  ],
-  stack: ['Next.js', 'React', 'TypeScript', 'Kotlin', 'Jetpack Compose', 'Swift', 'SwiftUI', 'Supabase', 'Postgres', 'Firebase', 'PostHog'],
-
-  numbers: [
-    { value: '3', label: 'platforms: web, Android, iOS' },
-    { value: '170+', label: 'merged pull requests across web, Android and iOS' },
-    { value: '55', label: 'API operations' },
-    { value: '30', label: 'database migrations' },
-    { value: '400+', label: 'unit tests, run in CI on every pull request' },
-  ],
-
   timeline: [
     { date: 'Jul 2026', text: 'First version: groups, invite links, Google sign-in, voting with guests and a waitlist, day polls, random teams, UPI payments, turfs and streaks.' },
-    { date: 'Oct 2026', text: 'Native Android and iOS apps on a shared API, with push notifications, invite links that open the app, and kickoff and payment reminders.' },
-    { date: 'Oct 2026', text: 'Balanced teams with captains, keepers and positions; production moved to Mumbai; analytics and crash reporting.' },
+    { date: 'Oct 2026', text: 'Android and iPhone apps, with push notifications, invite links that open the app, and kickoff and payment reminders.' },
+    { date: 'Oct 2026', text: 'Balanced teams with captains, keepers and positions, and a faster app.' },
     { date: 'Oct 2026', text: 'Android app live on Google Play.' },
     { date: '20 Oct 2026', text: 'Pay before, after or at the turf; whole-turf prices split to the rupee; “Paid ₹X to Y?” after UPI; smarter day polls.' },
     { date: '24 Oct 2026', text: 'Turf contact: open the turf’s Google Maps listing or call it in one tap.' },
