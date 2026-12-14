@@ -133,36 +133,7 @@ import AppleIcon from '../components/AppleIcon.astro';
               ))
             }
           </ol>
-          <a href="/gameday/journey/" class="journey-link" data-reveal>Read the full product journey: every decision, what we changed our minds about, and why →</a>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="wrap">
-          <p class="eyebrow" data-reveal>Under the hood</p>
-          <h2 data-reveal>How it’s built</h2>
-          <div class="eng">
-            {
-              g.engineering.map((e) => (
-                <div data-reveal>
-                  <h4>{e.title}</h4>
-                  <p>{e.body}</p>
-                </div>
-              ))
-            }
-          </div>
-          <ul class="stack" data-reveal>{g.stack.map((t) => <li>{t}</li>)}</ul>
-
-          <dl class="numbers" data-reveal>
-            {
-              g.numbers.map((n) => (
-                <div>
-                  <dt>{n.label}</dt>
-                  <dd>{n.value}</dd>
-                </div>
-              ))
-            }
-          </dl>
+          <a href="/gameday/journey/" class="journey-link" data-reveal>Read the full product journey: every decision and why, what we changed our minds about, and how it’s built →</a>
         </div>
       </section>
 
@@ -611,14 +582,12 @@ import AppleIcon from '../components/AppleIcon.astro';
     margin-bottom: 20px;
   }
   .design h4,
-  .eng h4,
   .decisions h4 {
     font-size: 18px;
     font-weight: 600;
     margin: 0 0 8px;
   }
   .design p,
-  .eng p,
   .decisions p {
     color: var(--muted);
     font-size: 15px;
@@ -659,58 +628,6 @@ import AppleIcon from '../components/AppleIcon.astro';
   .journey-link:hover {
     text-decoration: underline;
     text-underline-offset: 4px;
-  }
-
-  /* Engineering */
-  .eng {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    overflow: hidden;
-    margin-top: 40px;
-  }
-  .eng > div {
-    background: var(--bg);
-    padding: 28px;
-  }
-  .stack {
-    list-style: none;
-    padding: 0;
-    margin: 24px 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .numbers {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 24px;
-    margin: clamp(56px, 8vw, 88px) 0 0;
-  }
-  .numbers div {
-    display: flex;
-    flex-direction: column-reverse;
-    border-top: 1px solid var(--line);
-    padding-top: 20px;
-  }
-  .numbers dd {
-    margin: 0;
-    font-family: var(--display);
-    font-weight: 700;
-    font-size: clamp(40px, 5vw, 60px);
-    line-height: 1;
-    color: var(--flood);
-  }
-  .numbers dt {
-    color: var(--muted);
-    font-size: 14px;
-    margin-top: 10px;
   }
 
   /* Timeline + next */
@@ -800,12 +717,10 @@ import AppleIcon from '../components/AppleIcon.astro';
     .extras {
       grid-template-columns: 1fr 1fr;
     }
-    .design,
-    .numbers {
+    .design {
       grid-template-columns: 1fr 1fr;
     }
     .decisions,
-    .eng,
     .split {
       grid-template-columns: 1fr;
     }
