@@ -182,24 +182,6 @@ export const gameday = {
     },
   ],
 
-  timeline: [
-    { date: 'Jul 2026', text: 'First version: groups, invite links, Google sign-in, voting with guests and a waitlist, day polls, random teams, UPI payments, turfs and streaks.' },
-    { date: 'Oct 2026', text: 'Android and iPhone apps, with push notifications, invite links that open the app, and kickoff and payment reminders.' },
-    { date: 'Oct 2026', text: 'Balanced teams with captains, keepers and positions, and a faster app.' },
-    { date: 'Oct 2026', text: 'Android app live on Google Play.' },
-    { date: '20 Oct 2026', text: 'Pay before, after or at the turf; whole-turf prices split to the rupee; “Paid ₹X to Y?” after UPI; smarter day polls.' },
-    { date: '24 Oct 2026', text: 'Turf contact: open the turf’s Google Maps listing or call it in one tap.' },
-    { date: '10 Nov 2026', text: 'A new floodlight icon, replacing the generic ball.' },
-    { date: '14 Nov 2026', text: 'Post-game feedback and player pages, on the web, Android and iPhone. Ratings now balance teams.' },
-    { date: '15 Nov 2026', text: 'The floodlight comes on: a launch animation across all three platforms, and the iOS app ready for the App Store.' },
-    { date: '6 Dec 2026', text: 'GameDay outside India: every group has its own currency and time zone, and the policies cover players anywhere.' },
-    { date: '10 Dec 2026', text: 'The native iOS app goes live on the App Store.' },
-    { date: '12 Dec 2026', text: 'A game-day check-in instead of an automatic waitlist, and a Game report with one tip after every game.' },
-    { date: '13 Dec 2026', text: 'The whole app reshaped around the next game: a new home, one job per screen, voting from the invite link, and “Can you come?” when a spot opens.' },
-  ],
-
-  next: ['A light theme that follows your phone.', 'Payment links for groups outside India.', 'Player cards built from ratings, and box cricket feedback tags.'],
-
   legal: [
     { label: 'Privacy', href: 'https://itsgameday.vercel.app/privacy' },
     { label: 'Terms', href: 'https://itsgameday.vercel.app/terms' },
