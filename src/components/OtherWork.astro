@@ -41,7 +41,7 @@ const statValue = (s: (typeof shipped)[number]['stat']) => (s.downloads ? format
       }
     </div>
 
-    <h3 class="sub" data-reveal>Libraries and reference repos</h3>
+    <h3 class="sub" data-reveal>Reference repos</h3>
     <ul class="list">
       {
         referenceRepos.map((p) => (
@@ -84,6 +84,10 @@ const statValue = (s: (typeof shipped)[number]['stat']) => (s.downloads ? format
     border-radius: 16px;
     padding: clamp(20px, 3vw, 28px);
     transition: border-color 0.2s;
+  }
+  /* An odd one out at the end spans both columns instead of leaving a gap. */
+  .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
   .card:hover {
     border-color: rgba(228, 255, 58, 0.35);

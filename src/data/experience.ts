@@ -1,16 +1,17 @@
-// Work history on the home page, newest first. Source: the CV (career-ops/cv.md).
-// Keep each role to a one-line summary and two or three highlights.
+// Work history on the home page, newest first. Source: the FAANG resume (Dec 2026).
+// Keep each role to a one-line summary and two to four highlights.
 export const experience = [
   {
     when: 'Sep 2024 – now',
-    role: 'Senior Mobile Engineer, iOS lead',
+    role: 'Senior Mobile Engineer, Android & iOS',
     company: 'Intuit',
     via: 'via Deqode / Persistent Systems',
     summary: 'QuickBooks Mobile. I lead iOS delivery for the offshore team and work across Android too.',
     highlights: [
       'Shipped the iOS purchase flow that lets QuickBooks sell its QBLive add-on in the app for the first time',
+      'Own the iOS tax engine behind invoices, estimates and sales receipts in the US, UK, Canada, Australia and more',
+      'Led the GraphQL migration of a legacy API, and showed one flagged module was dead code, avoiding a 20 MB app size increase',
       'Built an AI analytics-audit skill for Claude and Cursor, now used by every iOS and Android engineer on the app',
-      'Cut CI unit-test time by 26% with Develocity build caching',
     ],
   },
   {
@@ -21,6 +22,7 @@ export const experience = [
     highlights: [
       'Led a 3-engineer team that built a real-time chat module across Android, iOS and web',
       'Cut crashes by 94% by separating bot crashes from real users’ in a Crashlytics pipeline',
+      'Cut app size by 8% through dependency and build-configuration clean-up',
     ],
   },
   {

@@ -56,16 +56,19 @@ export const shipped: Shipped[] = [
     stores: [{ label: 'JetBrains Marketplace', url: 'https://plugins.jetbrains.com/plugin/30114-devfocus' }],
     repo: gh('DevFocus'),
   },
-];
-
-// Libraries and learning repos.
-export const referenceRepos = [
   {
     title: 'MediaKit',
-    description: 'Android SDK for picking images from the gallery or camera and cropping them, through one fluent API.',
-    tech: 'Kotlin · SDK',
-    url: gh('MediaKit-android'),
+    description: 'A modular Android media SDK: pick, crop, compress, record and preview, as 7 modules you install one by one.',
+    tech: 'Kotlin · Compose · SDK',
+    stat: { value: '1,500+', label: 'downloads on Maven Central' },
+    facts: ['60 companies', '183 developers', 'in 3 months'],
+    stores: [{ label: 'Maven Central', url: 'https://central.sonatype.com/namespace/io.github.akshayashokcode' }],
+    repo: gh('MediaKit-android'),
   },
+];
+
+// Reference and learning repos.
+export const referenceRepos = [
   {
     title: 'YoutubeAndroid',
     description: 'A ready-made starting point for building YouTube features on Android, with 13 drop-in examples.',

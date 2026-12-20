@@ -4,10 +4,12 @@ import { getDownloads, formatCount } from '../data/downloads';
 
 // Proof before the scroll. Developer downloads are live (see data/downloads.ts).
 const d = await getDownloads();
+// MediaKit's Maven Central downloads (from the resume; Maven Central has no public live count).
+const MEDIAKIT_DOWNLOADS = 1500;
 const stats = [
-  { num: '5', label: 'products shipped' },
+  { num: '6', label: 'products shipped' },
   { num: '5k+', label: 'app installs' },
-  { num: formatCount(d.vscode + d.jetbrains), label: 'developer downloads' },
+  { num: formatCount(d.vscode + d.jetbrains + MEDIAKIT_DOWNLOADS), label: 'developer downloads' },
   { num: '150+', label: 'countries' },
 ];
 ---
