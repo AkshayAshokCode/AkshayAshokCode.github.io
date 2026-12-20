@@ -379,11 +379,17 @@ const steps = [
 
     // Balanced deal: one captain and one keeper each side, the rest split evenly.
     const deal = (): [string[], string[]] => {
-      const rest = ['Vikram Singh', 'Nikhil Joshi', 'Siddharth Iyer', 'Karthik S', 'Rohan Shah', 'You'].sort(() => Math.random() - 0.5);
-      const k = Math.random() < 0.5 ? keepers : [keepers[1], keepers[0]];
+      // Rated players are spread too: the stronger captain (Rahul) gets the unrated keeper,
+      // and Karthik and You always land on opposite sides. The rest are shuffled.
+      const mix = <T,>(xs: T[]) => xs.slice().sort(() => Math.random() - 0.5);
+      const [r1, r2] = mix(['Karthik S', 'You']);
+      const rest = mix(['Vikram Singh', 'Nikhil Joshi', 'Siddharth Iyer', 'Rohan Shah']);
+      const a = [captains[0], keepers[0], r1, ...rest.slice(0, 2)];
+      const b = [captains[1], keepers[1], r2, ...rest.slice(2)];
+      const [first, second] = [a.slice(0, 2), b.slice(0, 2)];
       return [
-        [captains[0], k[0], ...rest.slice(0, 3)],
-        [captains[1], k[1], ...rest.slice(3)],
+        [...first, ...mix(a.slice(2))],
+        [...second, ...mix(b.slice(2))],
       ];
     };
 
@@ -984,26 +990,41 @@ const steps = [
   .list :global(.pill.now) {
     color: #e8ff47;
   }
+  /* Each team is its own panel, and a rating sits right after the name,
+     so badges never read as a column between the two teams. */
   .list :global(.teams) {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 8px;
+  }
+  .list :global(.teams > div) {
+    background: #121a14;
+    border: 1px solid rgba(242, 245, 239, 0.06);
+    border-radius: 12px;
+    padding: 9px 10px 4px;
+    min-width: 0;
   }
   .list :global(.teams li) {
     font-size: 11.5px;
-    gap: 6px;
+    gap: 5px;
+  }
+  .list :global(.teams li:last-child) {
+    border-bottom: 0;
+  }
+  .list :global(.teams .nm) {
+    flex: 0 1 auto;
   }
   .list :global(.teams .av) {
     display: none;
   }
   .list :global(.rt) {
     flex: none;
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 700;
     color: #e8ff47;
     background: rgba(232, 255, 71, 0.1);
     border-radius: 5px;
-    padding: 2px 5px;
+    padding: 2px 4px;
   }
 
   .sheet {
