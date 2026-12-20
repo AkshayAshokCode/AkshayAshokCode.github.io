@@ -65,6 +65,15 @@ export const shipped: Shipped[] = [
     stores: [{ label: 'Maven Central', url: 'https://central.sonatype.com/namespace/io.github.akshayashokcode' }],
     repo: gh('MediaKit-android'),
   },
+  {
+    title: 'QA agent',
+    description: 'An AI tester for web, Android and iOS: it learns a feature, writes test cases, runs them in a browser, emulator or simulator, and reports bugs with evidence.',
+    tech: 'TypeScript · Playwright · Agent Skill',
+    stat: { value: '3', label: 'platforms: web, Android, iOS' },
+    facts: ['Claude Code plugin', 'Also Codex, Cursor, Gemini CLI, Copilot'],
+    stores: [{ label: 'Install', url: `${gh('qa-agent')}#install` }],
+    repo: gh('qa-agent'),
+  },
 ];
 
 // Reference and learning repos.
