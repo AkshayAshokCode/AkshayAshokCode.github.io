@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '30 7 * * *' # daily, after the profile README refreshes the download counts (06:00 UTC)
   workflow_dispatch:
 
 permissions:
