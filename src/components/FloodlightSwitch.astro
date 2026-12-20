@@ -23,45 +23,66 @@ const on = icon ? '/gameday/icon-192.png' : '/gameday/floodlight-on.webp';
   style={`--size:${size}px`}
   data-flood
   data-flood-auto={auto ? '' : undefined}
-  aria-label="Switch the floodlight off and on"
-  title="Lights!"
+  aria-label="Floodlight"
+  aria-pressed="true"
+  title="Lights off"
 >
   <img src={off} alt="" width={size} height={size} class="off" />
   <img src={on} alt="" width={size} height={size} class="on" />
 </button>
-
 <script>
-  const lights = document.querySelectorAll<HTMLButtonElement>('[data-flood]');
+  // One switch for the whole page: every floodlight on it goes off and on
+  // together, and the page dims while the lights are off.
+  const lights = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-flood]'));
   const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lit = true;
 
   const warm = (el: HTMLElement) => {
     el.classList.remove('is-warming');
     void el.offsetWidth; // restart the animation
     el.classList.add('is-warming');
   };
+  const show = (el: HTMLButtonElement, on: boolean) => {
+    el.setAttribute('aria-pressed', String(on));
+    el.title = on ? 'Lights off' : 'Lights on';
+    if (on) {
+      el.classList.remove('is-off');
+      if (motion) warm(el);
+    } else {
+      el.classList.remove('is-warming');
+      el.classList.add('is-off');
+    }
+  };
 
+  // `auto`: starts dark and comes on the first time it scrolls into view,
+  // unless someone has switched the lights off by then.
   const onView = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
-        if (e.isIntersecting) {
-          warm(e.target as HTMLElement);
-          onView.unobserve(e.target);
-        }
+        if (!e.isIntersecting) continue;
+        onView.unobserve(e.target);
+        if (lit) show(e.target as HTMLButtonElement, true);
       }
     },
     { threshold: 0.6 },
   );
 
   lights.forEach((el) => {
-    if (!motion) return;
-    el.addEventListener('click', () => warm(el));
-    if (el.hasAttribute('data-flood-auto')) {
+    if (motion && el.hasAttribute('data-flood-auto')) {
       el.classList.add('is-off');
+      el.setAttribute('aria-pressed', 'false');
       onView.observe(el);
     }
+    el.addEventListener('click', () => {
+      lit = !lit;
+      document.documentElement.classList.toggle('lights-off', !lit);
+      lights.forEach((l) => {
+        onView.unobserve(l);
+        show(l, lit);
+      });
+    });
   });
 </script>
-
 <style>
   .flood {
     position: relative;
@@ -95,6 +116,9 @@ const on = icon ? '/gameday/icon-192.png' : '/gameday/floodlight-on.webp';
     outline: 2px solid #e8ff47;
     outline-offset: 3px;
   }
+  .flood .on {
+    transition: opacity 0.25s;
+  }
   .flood.is-off:not(.is-warming) .on {
     opacity: 0;
   }
@@ -114,6 +138,28 @@ const on = icon ? '/gameday/icon-192.png' : '/gameday/floodlight-on.webp';
     }
     100% {
       opacity: 1;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Lights off: the page dims, the way a pitch does when the floodlights go out. */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 40%, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.6));
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  html.lights-off body::after {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body::after {
+      transition: none;
     }
   }
 </style>
