@@ -39,8 +39,8 @@ export const shipped: Shipped[] = [
     title: 'BackOnline',
     description: 'Get an alarm or a notification the moment your internet is back, so you can stop checking your phone.',
     tech: 'Kotlin · Swift',
-    stat: { value: '3', label: 'platforms: Android, Android TV, iPhone' },
-    facts: ['Mac coming soon', 'No account, no ads'],
+    stat: { value: '4', label: 'platforms: Android, Android TV, iPhone, Mac' },
+    facts: ['Wi-Fi or mobile data', 'No account, no ads'],
     stores: [
       { label: 'Google Play', url: 'https://play.google.com/store/apps/details?id=com.akshayAshokCode.backonline' },
       { label: 'App Store', url: 'https://apps.apple.com/app/id6843573468' },
