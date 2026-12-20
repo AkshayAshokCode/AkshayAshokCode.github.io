@@ -7,5 +7,5 @@ export const site = {
   github: 'https://github.com/AkshayAshokCode',
   twitter: 'https://x.com/AkshayAshokCode',
   linkedin: 'https://linkedin.com/in/akshay-ashok-code',
-  email: '',
+  email: 'akshayashokan1054@gmail.com',
 };

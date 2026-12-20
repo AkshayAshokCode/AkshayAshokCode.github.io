@@ -4,12 +4,13 @@
 import { site } from '../data/site';
 
 const primary = site.email
-  ? { label: 'I’m in — email me', href: `mailto:${site.email}?subject=Hi%20Akshay`, external: false }
+  ? { label: 'Say hi — email me', href: `mailto:${site.email}?subject=Hi%20Akshay`, external: false }
   : site.linkedin
     ? { label: 'I’m in — message me on LinkedIn ↗', href: site.linkedin, external: true }
     : null;
 
 const others = [
+  ...(site.email ? [{ label: 'LinkedIn', href: site.linkedin }] : []),
   { label: 'GitHub', href: site.github },
   { label: 'X', href: site.twitter },
 ].filter((l) => l.href);
@@ -21,10 +22,10 @@ const others = [
       <div class="container">
         <p class="label" data-reveal>Contact</p>
         <h2 data-reveal>
-          Got a role or a project? <span>Are you in?</span>
+          Building something fun? <span>Count me in.</span>
         </h2>
         <p class="lede" data-reveal>
-          I build mobile apps end to end, from the first screen to the backend behind it. Tell me what you’re working on.
+          I like making mobile apps end to end, from the first screen to the backend behind it. If you’re working on something interesting, I’d love to hear about it.
         </p>
         <div class="actions" data-reveal>
           <a href={primary.href} class="btn" {...(primary.external ? { target: '_blank', rel: 'noopener' } : {})}>
