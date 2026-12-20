@@ -1,0 +1,809 @@
+---
+// "Play the product": one game week in GameDay, as a player, in a phone you
+// can tap. Rebuilt in HTML from the app's game screen (status line, the
+// Vote · Teams · Game day · Pay bar, one main card, the player list), so it is
+// crisp, quick to load and really interactive. Demo data only; nothing is sent.
+const steps = [
+  { key: 'vote', title: 'Vote', body: 'Tap I’m in. The headcount updates for everyone, so nobody counts heads in a chat.' },
+  { key: 'teams', title: 'Teams', body: 'Fair teams in one tap: captains and keepers split, and you can shuffle until it feels right.' },
+  { key: 'gameday', title: 'Game day', body: 'Five hours before kickoff, one tap says you’re still coming, so the organiser knows early.' },
+  { key: 'pay', title: 'Pay', body: 'Pay your exact share by UPI, then confirm in one tap. No “bro, payment?”' },
+];
+---
+
+<div class="try-grid">
+    <div class="try-copy">
+      <slot />
+      <ol class="try-steps" data-reveal>
+        {
+          steps.map((s, i) => (
+            <li>
+              <button type="button" data-jump={s.key} aria-label={`Go to step ${i + 1}: ${s.title}`}>
+                <span class="n">{String(i + 1).padStart(2, '0')}</span>
+                <span>
+                  <strong>{s.title}</strong>
+                  <span class="b">{s.body}</span>
+                </span>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="phone-wrap" data-reveal>
+      <div class="phone" data-demo>
+        <div class="screen">
+          <div class="statusbar" aria-hidden="true"><span>7:00</span><span class="sig">▴ ▮</span></div>
+
+          <div class="head">
+            <p class="st" data-st aria-live="polite">Voting open · 9 of 10 in</p>
+            <p class="date">Saturday, 19 Dec</p>
+            <p class="time">7:00 AM – 8:00 AM</p>
+            <p class="meta">PlayArena, Koramangala · <span class="acc">Map</span> · <span class="acc">Call</span></p>
+            <p class="meta">₹150 each · pay after the game · <span class="acc">turf booked ✓</span></p>
+            <div class="bar" aria-hidden="true">
+              <span data-seg="vote"></span><span data-seg="teams"></span><span data-seg="gameday"></span><span data-seg="pay"></span>
+            </div>
+            <div class="bar-labels" aria-hidden="true">
+              <span data-lab="vote">Vote</span><span data-lab="teams">Teams</span><span data-lab="gameday">Game day</span><span data-lab="pay">Pay</span>
+            </div>
+          </div>
+
+          <!-- Main card: one per moment, swapped by the script -->
+          <div class="card" data-card="vote">
+            <p class="card-t">Are you in?</p>
+            <p class="row"><span data-count>9 of 10 spots taken</span><span data-left>1 left</span></p>
+            <div class="meter"><span data-meter style="width:90%"></span></div>
+            <div class="btns">
+              <button type="button" class="pop" data-act="in">I’M IN</button>
+              <button type="button" class="dark" data-act="out">CAN’T MAKE IT</button>
+            </div>
+          </div>
+
+          <div class="card" data-card="teams" hidden>
+            <p class="eb" data-teams-eb>Voting closed · 10 playing</p>
+            <p class="card-t" data-teams-t>Pick the teams</p>
+            <div class="btns">
+              <button type="button" class="pop" data-act="deal">PICK TEAMS</button>
+              <button type="button" class="dark" data-act="next-gameday" hidden>GAME DAY →</button>
+            </div>
+          </div>
+
+          <div class="card" data-card="gameday" hidden>
+            <p class="eb">Game day · kickoff in 5 hours</p>
+            <p class="card-t">Still on for today?</p>
+            <div class="btns">
+              <button type="button" class="pop" data-act="coming">✅ I’M COMING</button>
+              <button type="button" class="dark" data-act="cant">CAN’T MAKE IT</button>
+            </div>
+          </div>
+
+          <div class="card" data-card="pay" hidden>
+            <p class="eb">You owe</p>
+            <p class="amt">₹150</p>
+            <p class="to">To Arjun Rao</p>
+            <div class="btns one">
+              <button type="button" class="pop" data-act="upi">PAY ₹150 WITH UPI</button>
+            </div>
+          </div>
+
+          <div class="card" data-card="confirm" hidden>
+            <p class="eb">Back from your UPI app</p>
+            <p class="card-t">Paid ₹150 to Arjun?</p>
+            <div class="btns">
+              <button type="button" class="pop" data-act="paid">YES, PAID</button>
+              <button type="button" class="dark" data-act="notyet">NOT YET</button>
+            </div>
+          </div>
+
+          <div class="card done" data-card="paid" hidden>
+            <p class="eb">All square</p>
+            <p class="card-t">You’re paid up ✓</p>
+            <p class="row"><span>₹1,500 of ₹1,500 collected</span><span>10 of 10</span></p>
+            <div class="meter"><span style="width:100%"></span></div>
+            <div class="btns one">
+              <button type="button" class="dark" data-act="again">PLAY AGAIN</button>
+            </div>
+            <div class="confetti" aria-hidden="true">
+              {Array.from({ length: 14 }, (_, i) => <i style={`--i:${i}`}></i>)}
+            </div>
+          </div>
+
+          <!-- Below the card: the player list, or the two teams -->
+          <div class="list" data-list></div>
+
+          <div class="sheet" data-sheet hidden>
+            <span class="spin" aria-hidden="true"></span>
+            <p>Opening your UPI app…</p>
+            <p class="sub">₹150 to Arjun Rao</p>
+          </div>
+          <p class="toast" data-toast role="status" hidden></p>
+        </div>
+      </div>
+    </div>
+</div>
+
+<script>
+  type Phase = 'vote' | 'teams' | 'gameday' | 'pay';
+  type Card = Phase | 'confirm' | 'paid';
+
+  const root = document.querySelector<HTMLElement>('[data-demo]');
+  if (root) {
+    const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const $$ = (sel: string) => Array.from(root.querySelectorAll<HTMLElement>(sel));
+    const steps = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-jump]'));
+    const order: Phase[] = ['vote', 'teams', 'gameday', 'pay'];
+
+    const others = ['Arjun Rao', 'Imran Sheikh', 'Vikram Singh', 'Nikhil Joshi', 'Siddharth Iyer', 'Faisal Khan', 'Rahul Verma', 'Karthik S', 'Rohan Shah'];
+    const captains = ['Arjun Rao', 'Rahul Verma'];
+    const keepers = ['Imran Sheikh', 'Faisal Khan'];
+    const initials = (n: string) => (n === 'You' ? 'ME' : n.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase());
+
+    let joined = false;
+    let teams: [string[], string[]] | null = null;
+    let paid = false;
+    let coming = false;
+    let toastTimer = 0;
+    let pending = 0;
+    const later = (fn: () => void, ms: number) => {
+      clearTimeout(pending);
+      pending = window.setTimeout(fn, ms);
+    };
+
+    const toast = (msg: string) => {
+      const t = $('[data-toast]');
+      t.textContent = msg;
+      t.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => (t.hidden = true), 2200);
+    };
+
+    const showCard = (c: Card) => {
+      $$('[data-card]').forEach((el) => (el.hidden = el.dataset.card !== c));
+    };
+
+    const setPhase = (p: Phase) => {
+      const idx = order.indexOf(p);
+      $$('[data-seg]').forEach((s) => s.classList.toggle('on', order.indexOf(s.dataset.seg as Phase) <= idx));
+      $$('[data-lab]').forEach((s) => s.classList.toggle('on', s.dataset.lab === p));
+      steps.forEach((b) => b.parentElement!.classList.toggle('active', b.dataset.jump === p));
+    };
+
+    const tag = (n: string) => {
+      let t = '';
+      if (captains.includes(n)) t += ' <b class="c" title="Up for captain">C</b>';
+      if (keepers.includes(n)) t += ' <span title="Keeper">🧤</span>';
+      return t;
+    };
+    const row = (n: string, extra = '') =>
+      `<li class="${n === 'You' ? 'me' : ''}"><span class="av">${initials(n)}</span><span class="nm">${n}${tag(n)}</span>${extra}</li>`;
+
+    const renderList = (p: Phase) => {
+      const list = $('[data-list]');
+      const players = joined ? [...others, 'You'] : others;
+      if (p === 'vote') {
+        list.innerHTML = `<p class="lh">IN · ${players.length}</p><ul>${players.slice().reverse().map((n) => row(n)).join('')}</ul>`;
+      } else if (p === 'teams' && teams) {
+        list.innerHTML =
+          `<p class="lh">TEAMS · BALANCED</p><div class="teams">` +
+          teams
+            .map(
+              (t, i) =>
+                `<div><p class="th">TEAM ${i ? 'B' : 'A'} (${t.length})</p><ul>${t
+                  .map((n, j) => row(n).replace('<li', `<li style="--d:${(j * 2 + i) * 70}ms"`))
+                  .join('')}</ul></div>`,
+            )
+            .join('') +
+          `</div>`;
+      } else if (p === 'teams') {
+        list.innerHTML = `<p class="lh">IN · 10</p><ul>${players.slice().reverse().map((n) => row(n)).join('')}</ul>`;
+      } else if (p === 'gameday') {
+        const yes = '<span class="pill ok">✓ coming</span>';
+        list.innerHTML = `<p class="lh">STILL ON? · ${coming ? 9 : 8} COMING</p><ul>${players
+          .slice()
+          .reverse()
+          .map((n, i) => row(n, n === 'You' ? (coming ? yes : '<span class="pill">not yet</span>') : i < 9 ? yes : '<span class="pill">not yet</span>'))
+          .join('')}</ul>`;
+      } else {
+        const paidCount = paid ? 10 : 9;
+        list.innerHTML = `<p class="lh">PAID · ${paidCount} OF 10</p><ul>${players
+          .slice()
+          .reverse()
+          .map((n) => row(n, n === 'You' && !paid ? '<span class="pill">pending</span>' : '<span class="pill ok">✓ paid</span>'))
+          .join('')}</ul>`;
+      }
+    };
+
+    const status = (s: string) => ($('[data-st]').textContent = s);
+
+    const goto = (p: Phase) => {
+      $('[data-sheet]').hidden = true;
+      $$('[data-act]').forEach((b) => ((b as HTMLButtonElement).disabled = false));
+      // Jumping ahead fills in what would have happened, so every step makes sense on its own.
+      if (p !== 'vote') joined = true;
+      if ((p === 'gameday' || p === 'pay') && !teams) teams = deal();
+      if (p !== 'pay') paid = false;
+      setPhase(p);
+      if (p === 'vote') {
+        joined = false;
+        teams = null;
+        status('Voting open · 9 of 10 in');
+        $('[data-count]').textContent = '9 of 10 spots taken';
+        $('[data-left]').textContent = '1 left';
+        $('[data-meter]').style.width = '90%';
+        $<HTMLButtonElement>('[data-act="in"]').disabled = false;
+        showCard('vote');
+      } else if (p === 'teams') {
+        status(teams ? 'Teams are out · 10 playing' : 'Voting closed · 10 playing');
+        $('[data-teams-t]').textContent = teams ? 'Teams are ready' : 'Pick the teams';
+        $('[data-teams-eb]').textContent = teams ? `Teams are out · you’re on Team ${teams[1].includes('You') ? 'B' : 'A'}` : 'Voting closed · 10 playing';
+        $('[data-act="deal"]').textContent = teams ? 'SHUFFLE' : 'PICK TEAMS';
+        $('[data-act="next-gameday"]').hidden = !teams;
+        showCard('teams');
+      } else if (p === 'gameday') {
+        coming = false;
+        status('Game day · 8 coming, 2 to reply');
+        showCard('gameday');
+      } else {
+        status(paid ? 'Played · all paid' : 'Played · you owe ₹150');
+        showCard(paid ? 'paid' : 'pay');
+      }
+      renderList(p);
+    };
+
+    // Balanced deal: one captain and one keeper each side, the rest split evenly.
+    const deal = (): [string[], string[]] => {
+      const rest = ['Vikram Singh', 'Nikhil Joshi', 'Siddharth Iyer', 'Karthik S', 'Rohan Shah', 'You'].sort(() => Math.random() - 0.5);
+      const k = Math.random() < 0.5 ? keepers : [keepers[1], keepers[0]];
+      return [
+        [captains[0], k[0], ...rest.slice(0, 3)],
+        [captains[1], k[1], ...rest.slice(3)],
+      ];
+    };
+
+    root.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-act]');
+      if (!btn) return;
+      switch (btn.dataset.act) {
+        case 'in':
+          btn.disabled = true;
+          joined = true;
+          status('Voting open · 10 of 10 in');
+          $('[data-count]').textContent = '10 of 10 spots taken';
+          $('[data-left]').textContent = 'full';
+          $('[data-meter]').style.width = '100%';
+          renderList('vote');
+          toast('You’re in! Game’s full 🎉');
+          later(() => goto('teams'), 1300);
+          break;
+        case 'out':
+          toast('No worries. Tap I’m in to play the demo.');
+          break;
+        case 'deal':
+          teams = deal();
+          goto('teams');
+          toast(`Balanced: you’re on Team ${teams[1].includes('You') ? 'B' : 'A'}`);
+          break;
+        case 'next-gameday':
+          goto('gameday');
+          break;
+        case 'coming':
+          btn.disabled = true;
+          coming = true;
+          status('Game day · 9 coming, 1 to reply');
+          renderList('gameday');
+          toast('See you at 7 AM ⚽');
+          later(() => {
+            status('Full time ⚽');
+            later(() => goto('pay'), 700);
+          }, 900);
+          break;
+        case 'cant':
+          toast('The organiser would hear right away. Tap I’m coming to keep playing.');
+          break;
+        case 'upi': {
+          btn.disabled = true;
+          const sheet = $('[data-sheet]');
+          sheet.hidden = false;
+          later(() => {
+            sheet.hidden = true;
+            showCard('confirm');
+          }, 1200);
+          break;
+        }
+        case 'paid':
+          paid = true;
+          goto('pay');
+          break;
+        case 'notyet':
+          showCard('pay');
+          break;
+        case 'again':
+          goto('vote');
+          break;
+      }
+    });
+
+    steps.forEach((b) =>
+      b.addEventListener('click', () => {
+        clearTimeout(pending);
+        paid = false;
+        goto(b.dataset.jump as Phase);
+      }),
+    );
+    goto('vote');
+  }
+</script>
+
+<style>
+  .try-grid {
+    display: grid;
+    grid-template-columns: 1fr minmax(300px, 340px);
+    gap: clamp(40px, 7vw, 96px);
+    align-items: center;
+  }
+  .try-steps {
+    list-style: none;
+    margin: 28px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+  }
+  .try-steps button {
+    display: flex;
+    gap: 16px;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-left: 2px solid var(--line);
+    padding: 12px 0 12px 18px;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .try-steps button:hover {
+    color: var(--text);
+  }
+  .try-steps .active button {
+    color: var(--text);
+    border-left-color: var(--flood);
+  }
+  .try-steps .n {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding-top: 3px;
+    color: var(--flood);
+  }
+  .try-steps strong {
+    display: block;
+    font-family: var(--display);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .try-steps .b {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* The phone */
+  .phone-wrap {
+    display: flex;
+    justify-content: center;
+  }
+  .phone {
+    width: 100%;
+    max-width: 330px;
+    aspect-ratio: 330 / 680;
+    border-radius: 46px;
+    padding: 10px;
+    background: #1b201c;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 50px 100px -30px rgba(0, 0, 0, 0.9),
+      0 0 120px -20px rgba(232, 255, 71, 0.12);
+  }
+  .screen {
+    position: relative;
+    height: 100%;
+    border-radius: 37px;
+    overflow: hidden;
+    background: #0a0e0b;
+    color: #f2f5ef;
+    font-family: 'Inter', system-ui, sans-serif;
+    padding: 12px 18px 0;
+    -webkit-mask-image: linear-gradient(#000 88%, transparent);
+    mask-image: linear-gradient(#000 88%, transparent);
+  }
+  .screen p {
+    margin: 0;
+  }
+  .statusbar {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0 8px 12px;
+  }
+  .sig {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+  .st {
+    color: #e8ff47;
+    font-size: 12.5px;
+    font-weight: 600;
+    min-height: 1.3em;
+  }
+  .date {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-top: 4px !important;
+  }
+  .time {
+    color: #7e8b80;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 2px 0 10px !important;
+  }
+  .meta {
+    color: #7e8b80;
+    font-size: 12px;
+    margin-bottom: 6px !important;
+  }
+  .acc {
+    color: #e8ff47;
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin-top: 12px;
+  }
+  .bar span {
+    height: 3px;
+    border-radius: 2px;
+    background: #1d261f;
+    transition: background 0.4s;
+  }
+  .bar span.on {
+    background: #e8ff47;
+  }
+  .bar-labels {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    font-size: 10px;
+    color: #7e8b80;
+    margin: 6px 0 14px;
+  }
+  .bar-labels .on {
+    color: #f2f5ef;
+    font-weight: 600;
+  }
+
+  .card {
+    position: relative;
+    border: 1px solid rgba(232, 255, 71, 0.45);
+    border-radius: 16px;
+    background: #121a14;
+    padding: 14px;
+    animation: card-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .card[hidden] {
+    display: none;
+  }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .eb {
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #e8ff47;
+    margin-bottom: 6px !important;
+  }
+  .card-t {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 10px !important;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #c9d0c6;
+  }
+  .meter {
+    height: 5px;
+    border-radius: 3px;
+    background: #1d261f;
+    margin: 8px 0 12px;
+    overflow: hidden;
+  }
+  .meter span {
+    display: block;
+    height: 100%;
+    background: #e8ff47;
+    transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .amt {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .to {
+    color: #7e8b80;
+    font-size: 13px;
+    margin: 2px 0 12px !important;
+  }
+  .btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .btns.one {
+    grid-template-columns: 1fr;
+  }
+  .btns button[hidden] {
+    display: none;
+  }
+  .btns:has(button[hidden]) {
+    grid-template-columns: 1fr;
+  }
+  .screen button {
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    min-height: 44px;
+    border-radius: 10px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pop {
+    background: #e8ff47;
+    color: #0a0e0b;
+    border: 0;
+    box-shadow: 3px 3px 0 #8a9a1f;
+    transition:
+      transform 0.08s,
+      box-shadow 0.08s;
+  }
+  .pop:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 #8a9a1f;
+  }
+  .pop:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .dark {
+    background: #1a241c;
+    color: #f2f5ef;
+    border: 1px solid rgba(242, 245, 239, 0.1);
+  }
+  .dark:active {
+    background: #222e24;
+  }
+  .screen button:focus-visible {
+    outline: 2px solid #f2f5ef;
+    outline-offset: 2px;
+  }
+
+  .list {
+    margin-top: 16px;
+  }
+  .list :global(.lh),
+  .list :global(.th) {
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: #7e8b80;
+    margin-bottom: 8px;
+  }
+  .list :global(ul) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .list :global(li) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(242, 245, 239, 0.06);
+    font-size: 13px;
+    animation: card-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: var(--d, 0ms);
+  }
+  .list :global(li.me .nm) {
+    color: #e8ff47;
+    font-weight: 600;
+  }
+  .list :global(.av) {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(242, 245, 239, 0.12);
+    font-size: 9px;
+    font-weight: 700;
+    color: #c9d0c6;
+  }
+  .list :global(.nm) {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .list :global(.c) {
+    display: inline-grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    background: #e8ff47;
+    color: #0a0e0b;
+    font-size: 9px;
+    margin-left: 2px;
+  }
+  .list :global(.pill) {
+    font-size: 10px;
+    color: #7e8b80;
+  }
+  .list :global(.pill.ok) {
+    color: #4fd18b;
+  }
+  .list :global(.teams) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .list :global(.teams li) {
+    font-size: 11.5px;
+    gap: 6px;
+  }
+  .list :global(.teams .av) {
+    display: none;
+  }
+
+  .sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 26px 20px 60px;
+    background: #f2f5ef;
+    color: #121a14;
+    border-radius: 22px 22px 0 0;
+    text-align: center;
+    animation: sheet-up 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+    z-index: 2;
+  }
+  .sheet[hidden] {
+    display: none;
+  }
+  .sheet p {
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .sheet .sub {
+    font-weight: 500;
+    font-size: 13px;
+    color: #566258;
+    margin-top: 4px;
+  }
+  .spin {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 3px solid #d7ddd3;
+    border-top-color: #121a14;
+    margin-bottom: 10px;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  .toast {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 34px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #f2f5ef;
+    color: #0a0e0b;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    animation: card-in 0.25s ease;
+    z-index: 3;
+  }
+  .toast[hidden] {
+    display: none;
+  }
+
+  .confetti {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .confetti i {
+    position: absolute;
+    top: 30%;
+    left: calc(8% + var(--i) * 6%);
+    width: 6px;
+    height: 10px;
+    border-radius: 2px;
+    background: #e8ff47;
+    opacity: 0;
+    animation: pop 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i) * 25ms) forwards;
+  }
+  .confetti i:nth-child(3n) {
+    background: #4fd18b;
+  }
+  @keyframes pop {
+    0% {
+      opacity: 1;
+      transform: translateY(0) rotate(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(calc(-60px - var(--i) * 4px)) rotate(calc(var(--i) * 40deg));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card,
+    .list :global(li),
+    .sheet,
+    .toast,
+    .confetti i {
+      animation: none;
+    }
+    .spin {
+      animation-duration: 2s;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .try-grid {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .try-copy {
+      display: contents;
+    }
+    .phone-wrap {
+      order: 1;
+      margin: 24px 0 8px;
+    }
+    .try-steps {
+      order: 2;
+    }
+  }
+</style>

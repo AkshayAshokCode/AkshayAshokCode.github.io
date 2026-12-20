@@ -5,6 +5,7 @@ import { site } from '../data/site';
 import PlayIcon from '../components/PlayIcon.astro';
 import AppleIcon from '../components/AppleIcon.astro';
 import FloodlightSwitch from '../components/FloodlightSwitch.astro';
+import GamedayDemo from '../components/GamedayDemo.astro';
 ---
 
 <Base
@@ -57,6 +58,16 @@ import FloodlightSwitch from '../components/FloodlightSwitch.astro';
             }
           </div>
           <p class="callout" data-reveal>{g.problemOutro}</p>
+        </div>
+      </section>
+
+      <section class="section" id="try">
+        <div class="wrap">
+          <GamedayDemo>
+            <p class="eyebrow" data-reveal>Try it</p>
+            <h2 data-reveal>Play a game week in 30 seconds.</h2>
+            <p class="intro" data-reveal>You’re the tenth player for Saturday’s game. Tap through it the way your group would.</p>
+          </GamedayDemo>
         </div>
       </section>
 
