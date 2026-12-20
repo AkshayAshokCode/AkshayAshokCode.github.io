@@ -1,0 +1,119 @@
+---
+// GameDay's floodlight, as a switch. The same two frames and 0.9 s warm-up
+// as the app's launch screen (components/FloodlightIntro.tsx in the GameDay
+// repo): a dark beat, then the lamps, beam and pitch brighten together.
+// Tap it to switch it off and on again. With `auto`, it starts switched off
+// and comes on the first time it scrolls into view. Reduced motion: always lit.
+interface Props {
+  size: number;
+  auto?: boolean;
+  round?: boolean;
+  /** Use the app icon itself (lit) over a dimmed copy, for small sizes where the scene frames get murky. */
+  icon?: boolean;
+  class?: string;
+}
+const { size, auto = false, round = false, icon = false, class: className = '' } = Astro.props;
+const off = icon ? '/gameday/icon-192.png' : '/gameday/floodlight-off.webp';
+const on = icon ? '/gameday/icon-192.png' : '/gameday/floodlight-on.webp';
+---
+
+<button
+  type="button"
+  class:list={['flood', { round, icon }, className]}
+  style={`--size:${size}px`}
+  data-flood
+  data-flood-auto={auto ? '' : undefined}
+  aria-label="Switch the floodlight off and on"
+  title="Lights!"
+>
+  <img src={off} alt="" width={size} height={size} class="off" />
+  <img src={on} alt="" width={size} height={size} class="on" />
+</button>
+
+<script>
+  const lights = document.querySelectorAll<HTMLButtonElement>('[data-flood]');
+  const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const warm = (el: HTMLElement) => {
+    el.classList.remove('is-warming');
+    void el.offsetWidth; // restart the animation
+    el.classList.add('is-warming');
+  };
+
+  const onView = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          warm(e.target as HTMLElement);
+          onView.unobserve(e.target);
+        }
+      }
+    },
+    { threshold: 0.6 },
+  );
+
+  lights.forEach((el) => {
+    if (!motion) return;
+    el.addEventListener('click', () => warm(el));
+    if (el.hasAttribute('data-flood-auto')) {
+      el.classList.add('is-off');
+      onView.observe(el);
+    }
+  });
+</script>
+
+<style>
+  .flood {
+    position: relative;
+    display: block;
+    flex: none;
+    width: var(--size);
+    height: var(--size);
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    border-radius: 25%;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .flood.icon .off {
+    filter: brightness(0.3) saturate(0.4);
+  }
+  .flood.round {
+    border-radius: 0;
+    -webkit-mask-image: radial-gradient(circle, #000 55%, transparent 71%);
+    mask-image: radial-gradient(circle, #000 55%, transparent 71%);
+  }
+  .flood img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .flood:focus-visible {
+    outline: 2px solid #e8ff47;
+    outline-offset: 3px;
+  }
+  .flood.is-off:not(.is-warming) .on {
+    opacity: 0;
+  }
+  .flood.is-warming .on {
+    animation: floodlight-warm 0.9s linear both;
+  }
+  @keyframes floodlight-warm {
+    0%,
+    28% {
+      opacity: 0;
+    }
+    36% {
+      opacity: 0.4;
+    }
+    62% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+</style>

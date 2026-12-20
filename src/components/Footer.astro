@@ -11,12 +11,9 @@ const links = [
 
 <footer class="footer">
   <div class="container inner">
-    <p>Want to talk about GameDay or mobile work? Reach me on {links.map((l, i) => (
-      <>
-        {i > 0 && (i === links.length - 1 ? ' or ' : ', ')}
-        <a href={l.href} class="link-arrow" target="_blank" rel="noopener">{l.label}</a>
-      </>
-    ))}.</p>
+    <p class="links">{links.map((l) => (
+      <a href={l.href} class="link-arrow" target={l.href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener">{l.label}</a>
+    ))}</p>
     <p class="copy">© {new Date().getFullYear()} {site.name}</p>
   </div>
 </footer>
@@ -35,6 +32,11 @@ const links = [
   p {
     margin: 0;
     font-size: 15px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
   }
   .copy {
     color: var(--muted);

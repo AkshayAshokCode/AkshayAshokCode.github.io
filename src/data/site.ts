@@ -6,6 +6,6 @@ export const site = {
     'Senior mobile engineer based in India. I build Android and iOS apps end to end — Kotlin and Swift on the client, and lately the backend behind them too.',
   github: 'https://github.com/AkshayAshokCode',
   twitter: 'https://x.com/AkshayAshokCode',
-  linkedin: '',
+  linkedin: 'https://linkedin.com/in/akshay-ashok-code',
   email: '',
 };

@@ -4,6 +4,7 @@ import { gameday as g } from '../data/gameday';
 import { site } from '../data/site';
 import PlayIcon from '../components/PlayIcon.astro';
 import AppleIcon from '../components/AppleIcon.astro';
+import FloodlightSwitch from '../components/FloodlightSwitch.astro';
 ---
 
 <Base
@@ -16,7 +17,7 @@ import AppleIcon from '../components/AppleIcon.astro';
 >
   <div class="gd">
     <header class="wrap top">
-      <a href="/gameday/" class="brand"><img src="/gameday/icon-192.png" alt="" width="28" height="28" />GameDay</a>
+      <div class="brand"><FloodlightSwitch size={28} icon /><a href="/gameday/">GameDay</a></div>
       <a href="#get" class="pop pop-sm" data-get-app data-app-store={g.appStore} data-play-store={g.playStore}>Get the app</a>
     </header>
 
@@ -139,6 +140,7 @@ import AppleIcon from '../components/AppleIcon.astro';
 
       <section class="final" id="get">
         <div class="wrap">
+          <div class="final-light" data-reveal><FloodlightSwitch size={128} auto round /></div>
           <h2 data-reveal>Stop counting heads in WhatsApp.</h2>
           <div class="buttons" data-reveal>
             <a href={g.appStore} class="pop" target="_blank" rel="noopener"><AppleIcon />Download on the App Store</a>
@@ -220,8 +222,8 @@ import AppleIcon from '../components/AppleIcon.astro';
     font-size: 20px;
     text-decoration: none;
   }
-  .brand img {
-    border-radius: 7px;
+  .brand a {
+    text-decoration: none;
   }
 
   /* NeoPop button, as in the app */
@@ -617,6 +619,11 @@ import AppleIcon from '../components/AppleIcon.astro';
   }
   .final h2 {
     margin: 0 auto 32px;
+  }
+  .final-light {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
   }
 
   .foot {
