@@ -57,15 +57,6 @@ export const shipped: Shipped[] = [
     repo: gh('DevFocus'),
   },
   {
-    title: 'MediaKit',
-    description: 'A modular Android media SDK: pick, crop, compress, record and preview, as 7 modules you install one by one.',
-    tech: 'Kotlin · Compose · SDK',
-    stat: { value: '1,500+', label: 'downloads on Maven Central' },
-    facts: ['60 companies', '183 developers', 'in 3 months'],
-    stores: [{ label: 'Maven Central', url: 'https://central.sonatype.com/namespace/io.github.akshayashokcode' }],
-    repo: gh('MediaKit-android'),
-  },
-  {
     title: 'QA agent',
     description: 'An AI tester for web, Android and iOS: it learns a feature, writes test cases, runs them in a browser, emulator or simulator, and reports bugs with evidence.',
     tech: 'TypeScript · Playwright · Agent Skill',
