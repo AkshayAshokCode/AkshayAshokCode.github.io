@@ -1,6 +1,7 @@
 ---
 import { shipped, referenceRepos } from '../data/projects';
 import { getDownloads, formatCount } from '../data/downloads';
+import SensorDemo from './SensorDemo.astro';
 
 const downloads = await getDownloads();
 const statValue = (s: (typeof shipped)[number]['stat']) => (s.downloads ? formatCount(downloads[s.downloads]) : s.value);
@@ -25,6 +26,7 @@ const statValue = (s: (typeof shipped)[number]['stat']) => (s.downloads ? format
                 <li>{f}</li>
               ))}
             </ul>
+            {p.demo === 'sensors' && <SensorDemo />}
             <div class="links">
               {p.stores.map((s) => (
                 <a href={s.url} class="store" target="_blank" rel="noopener">

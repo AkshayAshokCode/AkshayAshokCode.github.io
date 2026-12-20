@@ -1,0 +1,307 @@
+---
+// AndroidSensors, live: the visitor's own accelerometer and gyroscope, read in
+// the browser. A bubble level plus X / Y / Z readings, like the app's screens.
+// iPhones ask for permission first (one tap). Computers have no motion sensor,
+// so there the mouse tilts a pretend phone instead, and the page says so.
+---
+
+<div class="sensor" data-sensor>
+  <div class="level" aria-hidden="true">
+    <span class="ring"></span>
+    <span class="cross"></span>
+    <span class="bubble" data-bubble></span>
+  </div>
+  <div class="read">
+    <p class="head"><span class="dot" data-dot></span><span data-src>Accelerometer</span></p>
+    <dl>
+      <div><dt>X</dt><dd><span class="bar"><i data-bar="x"></i></span><b data-val="x">0.00</b></dd></div>
+      <div><dt>Y</dt><dd><span class="bar"><i data-bar="y"></i></span><b data-val="y">0.00</b></dd></div>
+      <div><dt>Z</dt><dd><span class="bar"><i data-bar="z"></i></span><b data-val="z">9.81</b></dd></div>
+    </dl>
+    <p class="unit">m/s² · <span data-rot>rotation 0°/s</span></p>
+  </div>
+  <button type="button" class="go" data-go>▶ Try it with your phone’s sensors</button>
+  <p class="note" data-note role="status"></p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-sensor]');
+  if (root) {
+    const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const go = $('[data-go]') as HTMLButtonElement;
+    const note = $('[data-note]');
+    const G = 9.81;
+    let latest: { x: number; y: number; z: number; rot: number } | null = null;
+    let frame = 0;
+    let mode: 'idle' | 'live' | 'mouse' = 'idle';
+
+    const paint = () => {
+      frame = 0;
+      if (!latest) return;
+      const { x, y, z, rot } = latest;
+      for (const [k, v] of [['x', x], ['y', y], ['z', z]] as const) {
+        $(`[data-val="${k}"]`).textContent = v.toFixed(2);
+        const w = Math.min(Math.abs(v) / G, 1) * 50;
+        const bar = $(`[data-bar="${k}"]`);
+        bar.style.width = `${w}%`;
+        bar.style.left = v < 0 ? `${50 - w}%` : '50%';
+      }
+      // The bubble floats to the high side, like a spirit level.
+      const clamp = (n: number) => Math.max(-1, Math.min(1, n));
+      $('[data-bubble]').style.transform = `translate(${clamp(x / G) * 26}px, ${clamp(-y / G) * 26}px)`;
+      $('[data-rot]').textContent = `rotation ${Math.round(rot)}°/s`;
+    };
+    const push = (v: NonNullable<typeof latest>) => {
+      latest = v;
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+
+    // Safari on iPhone and iPad reports acceleration with the opposite sign to Android and the spec.
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    // iPhones (and newer Chrome) ask before sharing motion.
+    const askable = typeof (window as any).DeviceMotionEvent?.requestPermission === 'function';
+    const onMotion = (e: DeviceMotionEvent) => {
+      const a = e.accelerationIncludingGravity;
+      if (!a || a.x == null) return;
+      const s = ios ? -1 : 1;
+      const r = e.rotationRate;
+      const rot = r ? Math.hypot(r.alpha ?? 0, r.beta ?? 0, r.gamma ?? 0) : 0;
+      if (mode !== 'live') {
+        mode = 'live';
+        root.classList.add('live');
+        $('[data-src]').textContent = 'Your accelerometer, live';
+        note.textContent = 'Tilt your phone. These are its real readings.';
+        go.hidden = true;
+      }
+      push({ x: s * (a.x ?? 0), y: s * (a.y ?? 0), z: s * (a.z ?? 0), rot });
+    };
+
+    // No motion sensor (a computer): the mouse tilts a pretend phone.
+    const mouseMode = () => {
+      if (mode !== 'idle') return;
+      mode = 'mouse';
+      root.classList.add('mouse');
+      $('[data-src]').textContent = 'Pretend phone';
+      note.textContent = 'No motion sensor on this device, so move your mouse over the card to tilt it. On a phone, it reads the real sensors.';
+      go.hidden = true;
+      const card = root.closest('article') ?? root;
+      let last = 0;
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+        const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+        const ax = Math.max(-1, Math.min(1, nx)) * G * 0.7;
+        const ay = -Math.max(-1, Math.min(1, ny)) * G * 0.7;
+        const now = performance.now();
+        const rot = last ? Math.min(Math.hypot(e.movementX, e.movementY) * 6, 360) : 0;
+        last = now;
+        push({ x: ax, y: ay, z: Math.sqrt(Math.max(G * G - ax * ax - ay * ay, 0)), rot });
+      });
+    };
+
+    go.addEventListener('click', async () => {
+      if (askable) {
+        try {
+          const res = await (DeviceMotionEvent as any).requestPermission();
+          if (res !== 'granted') {
+            note.textContent = 'Motion access was declined. You can allow it in Safari’s settings for this site.';
+            return;
+          }
+        } catch {
+          mouseMode();
+          return;
+        }
+      }
+      if (!('DeviceMotionEvent' in window)) return mouseMode();
+      window.addEventListener('devicemotion', onMotion);
+      note.textContent = 'Listening for your sensors…';
+      // Computers often expose the event but never fire it.
+      setTimeout(() => mode === 'idle' && mouseMode(), 1200);
+    });
+
+    // Fine pointers (mice) skip the button: there's no sensor to ask for.
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) mouseMode();
+  }
+</script>
+
+<style>
+  .sensor {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px 20px;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 0 0 22px;
+  }
+  .level {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(228, 255, 58, 0.08), transparent 70%);
+    border: 1px solid var(--line);
+  }
+  .ring {
+    position: absolute;
+    inset: 26px;
+    border-radius: 50%;
+    border: 1px dashed rgba(255, 255, 255, 0.18);
+  }
+  .cross::before,
+  .cross::after {
+    content: '';
+    position: absolute;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .cross::before {
+    left: 50%;
+    top: 6px;
+    bottom: 6px;
+    width: 1px;
+  }
+  .cross::after {
+    top: 50%;
+    left: 6px;
+    right: 6px;
+    height: 1px;
+  }
+  .bubble {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 18px rgba(228, 255, 58, 0.45);
+    transition: transform 0.12s linear;
+  }
+  .read {
+    min-width: 0;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .live .dot,
+  .mouse .dot {
+    background: var(--accent);
+    animation: blink 1.6s ease-in-out infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0.3;
+    }
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    gap: 5px;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 14px 1fr 48px;
+    align-items: center;
+    gap: 8px;
+  }
+  dt {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  dd {
+    display: contents;
+  }
+  .bar {
+    position: relative;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .bar::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -2px;
+    bottom: -2px;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .bar i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  dd b {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 400;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .unit {
+    margin: 6px 0 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .go {
+    grid-column: 1 / -1;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0a0b0a;
+    background: var(--accent);
+    border: 0;
+    border-radius: 10px;
+    padding: 11px 16px;
+    box-shadow: 0 3px 0 #9fb320;
+    cursor: pointer;
+  }
+  .go:active {
+    transform: translateY(3px);
+    box-shadow: none;
+  }
+  .go[hidden] {
+    display: none;
+  }
+  .note {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .note:empty {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bubble {
+      transition: none;
+    }
+    .live .dot,
+    .mouse .dot {
+      animation: none;
+    }
+  }
+</style>

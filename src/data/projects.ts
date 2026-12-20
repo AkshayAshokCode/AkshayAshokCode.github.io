@@ -11,6 +11,8 @@ export interface Shipped {
   facts: string[];
   stores: { label: string; url: string }[];
   repo: string;
+  /** A live, in-page demo under the numbers. */
+  demo?: 'sensors';
 }
 
 // Products on the stores, with real numbers.
@@ -23,6 +25,7 @@ export const shipped: Shipped[] = [
     facts: ['150+ countries', '95% organic'],
     stores: [{ label: 'Google Play', url: 'https://play.google.com/store/apps/details?id=com.akshayAshokCode.androidsensors' }],
     repo: gh('AndroidSensors'),
+    demo: 'sensors',
   },
   {
     title: 'DevFocus for VS Code',
